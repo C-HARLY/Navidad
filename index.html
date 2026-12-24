@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1330">
+<title>圣诞快乐</title>
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#0b1028; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  body{ display:flex; align-items:center; justify-content:center; font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif; }
+  #stage{ position:relative; width:min(100vw, calc(100dvh * 9 / 16)); aspect-ratio:9/16; overflow:hidden; --u:1px; }
+  #scene{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #snow{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #top{ position:absolute; top:calc(var(--u)*10); right:calc(var(--u)*10); z-index:30; display:flex; gap:calc(var(--u)*6); }
+  #top button{ border:0; border-radius:999px; min-width:calc(var(--u)*36); height:calc(var(--u)*30); padding:0 calc(var(--u)*10); background:rgba(255,255,255,0.16); color:#fff; font-size:calc(var(--u)*12); font-family:inherit; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #top button.on{ background:rgba(255,230,180,0.9); color:#5a2a14; }
+  .es{ display:none; font-family:Georgia,serif; font-style:italic; opacity:0.75; font-size:0.78em; margin-top:0.25em; line-height:1.35; }
+  body.subs .es{ display:block; }
+  #title{ position:absolute; top:calc(var(--u)*46); left:0; right:0; text-align:center; color:#ffe9b8; pointer-events:none; z-index:5; }
+  #title h1{ margin:0; font-family:"Songti SC","STSong","Noto Serif CJK SC",serif; font-size:calc(var(--u)*30); letter-spacing:0.22em; text-shadow:0 0 18px rgba(255,210,140,0.55); }
+  #title .es{ color:#ffe9b8; font-size:calc(var(--u)*12); }
+  #hint{ position:absolute; bottom:calc(var(--u)*22); left:0; right:0; text-align:center; color:#fff; font-size:calc(var(--u)*13); letter-spacing:0.12em; z-index:5; pointer-events:none; text-shadow:0 1px 6px #000; animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
+  .box{ cursor:pointer; }
+  .box .lid{ transition:transform .7s cubic-bezier(.3,1.6,.5,1); transform-box:fill-box; transform-origin:0% 100%; }
+  .box.open .lid{ transform:translate(-6px,-26px) rotate(-28deg); }
+  .box.wait{ animation:hop 2.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+  @keyframes hop{ 0%,80%,100%{ transform:translateY(0); } 88%{ transform:translateY(-6px) rotate(-2deg); } 94%{ transform:translateY(0) rotate(1deg); } }
+  .box.locked{ opacity:0.55; filter:saturate(0.5); }
+  .bulb{ animation:tw 1.6s ease-in-out infinite; }
+  @keyframes tw{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+  .starTop{ animation:glow 2.6s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%; }
+  @keyframes glow{ 0%,100%{ transform:scale(1); filter:drop-shadow(0 0 4px #ffd76a); } 50%{ transform:scale(1.12); filter:drop-shadow(0 0 12px #ffd76a); } }
+
+  /* tarjetas */
+  #card{ position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(6,8,24,0.55); opacity:0; pointer-events:none; transition:opacity .4s; }
+  #card.show{ opacity:1; pointer-events:auto; }
+  .paper{ position:relative; width:84%; max-height:84%; overflow:auto; padding:calc(var(--u)*22) calc(var(--u)*20) calc(var(--u)*18); border-radius:calc(var(--u)*14); color:#4a2a1c;
+    background:#fff8ec; box-shadow:0 20px 50px rgba(0,0,0,0.5); transform:scale(0.85) translateY(20px); transition:transform .5s cubic-bezier(.3,1.4,.5,1); -webkit-overflow-scrolling:touch; }
+  #card.show .paper{ transform:none; }
+  .paper::before{ content:''; position:absolute; left:0; right:0; top:0; height:calc(var(--u)*8); border-radius:calc(var(--u)*14) calc(var(--u)*14) 0 0;
+    background:repeating-linear-gradient(45deg, #c8323a 0 10px, #fff 10px 20px, #2f7a4a 20px 30px, #fff 30px 40px); }
+  .paper h2{ margin:calc(var(--u)*4) 0 calc(var(--u)*10); font-size:calc(var(--u)*20); color:#b3262e; text-align:center; letter-spacing:0.08em; }
+  .paper h2 .es{ color:#b3262e; font-size:calc(var(--u)*12); }
+  .paper p{ margin:0 0 calc(var(--u)*10); font-size:calc(var(--u)*15.5); line-height:1.7; }
+  .paper .art{ display:block; margin:0 auto calc(var(--u)*10); width:60%; }
+  .paper button.close{ display:block; margin:calc(var(--u)*8) auto 0; border:1px solid #c8323a; color:#c8323a; background:transparent; border-radius:999px; padding:calc(var(--u)*8) calc(var(--u)*24); font-size:calc(var(--u)*14); font-family:inherit; }
+  .clocks{ display:flex; gap:calc(var(--u)*10); justify-content:center; margin:calc(var(--u)*4) 0 calc(var(--u)*12); }
+  .clk{ flex:1; text-align:center; background:#fdebd3; border-radius:calc(var(--u)*12); padding:calc(var(--u)*10) calc(var(--u)*4); }
+  .clk b{ display:block; font-size:calc(var(--u)*24); color:#2f5a3a; font-variant-numeric:tabular-nums; letter-spacing:0.04em; }
+  .clk small{ font-size:calc(var(--u)*12); color:#7a5040; }
+  #fw{ display:block; width:100%; height:calc(var(--u)*170); border-radius:calc(var(--u)*10); background:linear-gradient(#0c1236,#27214a); margin-bottom:calc(var(--u)*12); }
+  .letter{ background:#fffaf0 repeating-linear-gradient(180deg, transparent 0 calc(var(--u)*30), rgba(200,50,58,0.12) calc(var(--u)*30) calc(var(--u)*31)); font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif; }
+  .letter p{ font-size:calc(var(--u)*16.5); line-height:calc(var(--u)*31); margin:0 0 calc(var(--u)*6); opacity:0; transform:translateY(6px); transition:opacity .8s, transform .8s; }
+  .letter p.in{ opacity:1; transform:none; }
+  .letter .sig{ text-align:right; }
+  #fade{ position:absolute; inset:0; z-index:40; background:#000; pointer-events:none; transition:opacity 1.4s; }
+  #intro{ position:absolute; inset:0; z-index:35; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#ffe9b8; text-align:center;
+    background:radial-gradient(ellipse at 50% 40%, #22305e, #0b1028 70%); transition:opacity 1s; }
+  #intro.hide{ opacity:0; pointer-events:none; }
+  #intro h1{ font-family:"Songti SC","STSong","Noto Serif CJK SC",serif; font-size:calc(var(--u)*30); letter-spacing:0.25em; margin:calc(var(--u)*16) 0 calc(var(--u)*6); }
+  #intro .tap{ margin-top:calc(var(--u)*50); font-size:calc(var(--u)*13); letter-spacing:0.3em; animation:pulse 2.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+  <canvas id="snow"></canvas>
+  <div id="title"><h1>圣诞快乐</h1><div class="es">Feliz Navidad</div></div>
+  <div id="hint">每个礼物盒里，都有一个给你的愿望<span class="es">En cada caja hay un deseo para ti</span></div>
+  <div id="top"><button id="bSubs">ES</button><button id="bSnd">🔇</button></div>
+  <div id="card"><div class="paper" id="paper"></div></div>
+  <div id="intro"><svg width="70" viewBox="-20 -20 40 40"><path d="M0 -16 L4 -5 L16 -5 L6 2 L10 14 L0 6 L-10 14 L-6 2 L-16 -5 L-4 -5 Z" fill="#ffd76a"/></svg>
+    <h1>平安夜</h1><div class="es" style="color:#ffe9b8">Nochebuena</div>
+    <div style="margin-top:calc(var(--u)*14);font-size:calc(var(--u)*14);opacity:.85">给马雅欣的圣诞礼物</div><div class="es" style="color:#ffe9b8">Un regalo de Navidad para 马雅欣</div>
+    <div class="tap">轻触开始<span class="es">Toca para empezar</span></div></div>
+  <div id="fade" style="opacity:0"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   TEXTOS (chino + español). Cambia lo que quieras.
+   ===================================================================== */
+const BOXES = [
+  { id: 'paz', color: '#c8323a', ribbon: '#ffd76a', x: 58, y: 548, w: 62, h: 46, art: 'apple',
+    t: ['愿你平平安安', 'Te deseo paz'],
+    p: [['在中国，平安夜要送苹果，祝对方平平安安。', 'En China, en Nochebuena se regala una manzana para desear paz.'],
+        ['所以，我的第一个愿望是：', 'Por eso, mi primer deseo es:'],
+        ['愿你新的一年平平安安，每一天上学、回家的路上，都顺顺利利。', 'que el año nuevo te traiga paz, y que cada camino a la escuela y de regreso a casa sea tranquilo.']] },
+  { id: 'salud', color: '#2f7a4a', ribbon: '#fff3d6', x: 132, y: 556, w: 52, h: 40, art: 'tea',
+    t: ['愿你健健康康', 'Te deseo salud'],
+    p: [['愿你按时吃饭，好好睡觉。', 'Que comas a tus horas y duermas bien.'],
+        ['冬天穿暖一点，不要着凉。', 'Que te abrigues en invierno y no te resfríes.'],
+        ['身体和心，都要好好的。', 'Que tu cuerpo y tu corazón estén bien.']] },
+  { id: 'alegria', color: '#3a5bb0', ribbon: '#f6b8c8', x: 218, y: 552, w: 58, h: 44, art: 'fw', fireworks: true,
+    t: ['愿你每天都开开心心', 'Te deseo alegría'],
+    p: [['愿你每一天，都有一点点开心的小事。', 'Que cada día tengas alguna cosita que te haga feliz.'],
+        ['愿你笑起来，像烟花一样灿烂。', 'Que tu sonrisa brille como los fuegos artificiales.']] },
+  { id: 'suenos', color: '#e08a2e', ribbon: '#2f7a4a', x: 288, y: 556, w: 50, h: 40, art: 'dream',
+    t: ['愿你的梦想都实现', 'Te deseo que se cumplan tus sueños'],
+    p: [['愿你的梦想，一个一个都实现。', 'Que tus sueños se cumplan uno por uno.'],
+        ['愿你像蝴蝶一样，有自己的翅膀，飞得又高又自由。', 'Que, como una mariposa, tengas tus propias alas y vueles alto y libre.']] },
+  { id: 'carta', color: '#f3eadb', ribbon: '#c8323a', x: 148, y: 470, w: 64, h: 56, art: 'letter', big: true, letter: true,
+    t: ['给你的信', 'Mi carta para ti'], p: [] }
+];
+const CARTA = [
+  ['宝宝，圣诞快乐。', 'Feliz Navidad, bebé.'],
+  ['也许在这一天，收到一封信、收到好吃的东西，对你来说并不常见。', 'Tal vez no sea muy común que en este día recibas una carta o comida deliciosa,'],
+  ['但是从现在开始，一切都不一样了：', 'pero desde ahora en adelante las cosas han cambiado:'],
+  ['你不再是一个人了。', 'ya no estás sola.'],
+  ['现在，你有一个小小的依靠，他会一直在你身边，也一直相信你。', 'Ahora tienes un pequeño apoyo que siempre estará para ti y que confía en ti.'],
+  ['也许我们的感情、我们的故事，并不完美，', 'Tal vez nuestra relación, nuestra historia, no sea perfecta,'],
+  ['可是它不需要完美，也可以很了不起。', 'pero no necesita ser perfecta para ser increíble.'],
+  ['在你身边的每一个时刻，本身就是一种祝福。', 'Cada momento a tu lado ha sido, por sí mismo, una bendición.'],
+  ['我们有过难过的时候，有开心的时候，也有平平常常的时候。', 'Tuvimos momentos tristes, algunos felices y otros normales,'],
+  ['但是这个圣诞节，我对全中国最美的女孩，只有一个愿望：', 'pero esta Navidad lo único que deseo para la señorita más hermosa de toda China'],
+  ['愿你身体健康，心里充满平安和爱。', 'es mucha salud, paz y amor en tu corazón.'],
+  ['这是我们一起过的第一个圣诞节。', 'Esta es nuestra primera Navidad juntos.'],
+  ['我们还要一起过更多——', 'Vamos por más:'],
+  ['更多好玩的时刻，充满爱、平安和温暖。', 'por más momentos divertidos, llenos de amor, de paz y de cariño.'],
+  ['今年，生命送给我最好的礼物，毫无疑问，', 'Este año, sin duda, el mejor regalo que pudo darme la vida'],
+  ['就是你。', 'eres tú.'],
+  ['我爱你。', 'Te amo.']
+];
+const FIRMA = '—— 爱你的 Carlos';
+
+/* ---------------------- escena ---------------------- */
+const $ = id => document.getElementById(id);
+const svg = $('scene'), stage = $('stage');
+const SVGNS = 'http://www.w3.org/2000/svg';
+function star(x, y, r, c){ let d = ''; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${c}"/>`; }
+function boxSVG(b, i){
+  const { x, y, w, h, color, ribbon } = b, lidH = Math.round(h * 0.28);
+  return `<g class="box wait ${b.big ? 'locked' : ''}" data-i="${i}">
+    <ellipse cx="${x + w / 2}" cy="${y + h + 2}" rx="${w * 0.6}" ry="5" fill="#000" opacity=".18"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${color}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#boxShade)"/>
+    <rect x="${x + w / 2 - 5}" y="${y}" width="10" height="${h}" fill="${ribbon}"/>
+    <g class="glowIn" opacity="0"><ellipse cx="${x + w / 2}" cy="${y + 2}" rx="${w * 0.45}" ry="10" fill="#fff3c4" filter="url(#bl)"/></g>
+    <g class="lid">
+      <rect x="${x - 4}" y="${y - lidH}" width="${w + 8}" height="${lidH}" rx="3" fill="${color}"/>
+      <rect x="${x - 4}" y="${y - lidH}" width="${w + 8}" height="${lidH}" rx="3" fill="url(#lidShade)"/>
+      <rect x="${x + w / 2 - 5}" y="${y - lidH}" width="10" height="${lidH}" fill="${ribbon}"/>
+      <path d="M${x + w / 2} ${y - lidH} C${x + w / 2 - 22} ${y - lidH - 18} ${x + w / 2 - 24} ${y - lidH + 4} ${x + w / 2} ${y - lidH} C${x + w / 2 + 24} ${y - lidH + 4} ${x + w / 2 + 22} ${y - lidH - 18} ${x + w / 2} ${y - lidH} Z" fill="${ribbon}" stroke="rgba(0,0,0,.15)"/>
+      <circle cx="${x + w / 2}" cy="${y - lidH}" r="4" fill="${ribbon}" stroke="rgba(0,0,0,.2)"/>
+    </g>
+    <g transform="translate(${x + w - 6} ${y + h - 14})"><rect x="-9" y="-7" width="18" height="14" rx="3" fill="#fff8ec" stroke="#b9a07e"/><text x="0" y="4" text-anchor="middle" font-size="9" fill="#b3262e" font-family="sans-serif">${b.big ? '♡' : i + 1}</text></g>
+  </g>`;
+}
+function build(){
+  let s = `<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1028"/><stop offset=".55" stop-color="#1f2b5e"/><stop offset="1" stop-color="#3d4a86"/></linearGradient>
+    <linearGradient id="boxShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="lidShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="tree" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f5a3a"/><stop offset=".5" stop-color="#2e7a4c"/><stop offset="1" stop-color="#1a4a30"/></linearGradient>
+    <radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#fff3c8" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <filter id="bl"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="360" height="640" fill="url(#sky)"/>`;
+  for(let i = 0; i < 60; i++){ const x = Math.random() * 360, y = Math.random() * 330, r = 0.4 + Math.random() * 1.1; s += `<circle class="bulb" style="animation-duration:${2 + Math.random() * 3}s;animation-delay:-${Math.random() * 3}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`; }
+  s += `<circle cx="290" cy="120" r="60" fill="url(#moonG)"/><circle cx="290" cy="120" r="20" fill="#fff8dc"/>`;
+  s += `<path d="M0 420 L30 400 L48 410 L70 380 L96 398 L120 372 L140 392 L170 360 L196 390 L222 370 L250 396 L280 366 L310 392 L336 378 L360 396 L360 470 L0 470 Z" fill="#17204a" opacity=".9"/>`;
+  [[22, 404], [74, 388], [126, 380], [184, 372], [236, 382], [292, 376], [338, 390]].forEach(([x, y]) => { s += `<rect x="${x}" y="${y + 8}" width="5" height="6" fill="#ffd88c" opacity=".85"/><rect x="${x + 9}" y="${y + 14}" width="5" height="6" fill="#ffd88c" opacity=".6"/>`; });
+  s += `<path d="M0 470 Q90 446 180 458 Q270 470 360 452 L360 640 L0 640 Z" fill="#e8eefa"/><path d="M0 520 Q120 500 220 516 Q300 528 360 512 L360 640 L0 640 Z" fill="#f5f8ff"/>`;
+  s += `<ellipse cx="180" cy="430" rx="150" ry="130" fill="url(#warm)"/>`;
+  /* árbol */
+  s += `<rect x="172" y="440" width="16" height="34" fill="#6b4226"/>`;
+  [[180, 200, 54, 300], [180, 250, 84, 360], [180, 310, 112, 420], [180, 370, 136, 470]].forEach(([cx, top, half, bot]) => {
+    s += `<path d="M${cx} ${top} L${cx + half} ${bot} Q${cx} ${bot + 14} ${cx - half} ${bot} Z" fill="url(#tree)"/><path d="M${cx - half} ${bot} Q${cx} ${bot + 14} ${cx + half} ${bot}" fill="none" stroke="#f5f8ff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+  });
+  s += `<path d="M120 300 Q180 330 236 296 M100 362 Q180 400 262 356 M84 420 Q180 460 280 414" fill="none" stroke="#ffd76a" stroke-width="1.6" opacity=".8"/>`;
+  const bc = ['#ff5a5a', '#ffd76a', '#7ad0ff', '#ff9ad0', '#a6ff9a'];
+  for(let i = 0; i < 34; i++){ const t = i / 34, row = Math.floor(t * 3), k = (t * 3) % 1;
+    const curves = [[120, 300, 180, 330, 236, 296], [100, 362, 180, 400, 262, 356], [84, 420, 180, 460, 280, 414]][row];
+    const [x0, y0, cx, cy, x1, y1] = curves, u = k; const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
+    s += `<circle class="bulb" style="animation-delay:-${(i * 0.37) % 1.6}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${bc[i % 5]}"/>`; }
+  [[150, 280, '#c8323a'], [205, 270, '#3a5bb0'], [130, 345, '#ffd76a'], [228, 340, '#c8323a'], [112, 400, '#3a5bb0'], [250, 396, '#ffd76a'], [178, 380, '#c8323a'], [170, 290, '#ffd76a']].forEach(([x, y, c]) => { s += `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x - 2.5}" cy="${y - 2.5}" r="2" fill="#fff" opacity=".6"/>`; });
+  s += `<g class="starTop">${star(180, 196, 18, '#ffd76a')}</g>`;
+  /* cajas (la grande, al centro y detrás) */
+  const order = [4, 0, 1, 2, 3];
+  order.forEach(i => { s += boxSVG(BOXES[i], i); });
+  svg.innerHTML = s;
+}
+build();
+
+/* ---------------------- nieve ---------------------- */
+const cv = $('snow'), cx = cv.getContext('2d'); let flakes = [];
+function fit(){ const w = stage.clientWidth, h = stage.clientHeight, d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = h * d; cx.setTransform(d, 0, 0, d, 0, 0); stage.style.setProperty('--u', (w / 360) + 'px');
+  flakes = Array.from({ length: 110 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2.4, v: 18 + Math.random() * 40, p: Math.random() * 6 })); }
+addEventListener('resize', fit); fit();
+let last = performance.now();
+(function snow(now){ const dt = Math.min(0.05, (now - last) / 1000); last = now; const w = stage.clientWidth, h = stage.clientHeight;
+  cx.clearRect(0, 0, w, h); cx.fillStyle = 'rgba(255,255,255,0.9)';
+  flakes.forEach(f => { f.y += f.v * dt; f.x += Math.sin(now / 1000 + f.p) * 12 * dt; if(f.y > h){ f.y = -4; f.x = Math.random() * w; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); });
+  requestAnimationFrame(snow); })(last);
+
+/* ---------------------- sonido (平安夜 / Noche de paz, dominio público) ---------------------- */
+let AC = null, master = null, sndOn = false, musicT = null;
+function initAudio(){ if(AC) return; const A = window.AudioContext || window.webkitAudioContext; if(!A) return; AC = new A(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination); }
+function bell(f, d = 0, v = 0.06, dur = 2.2){ if(!AC) return; const t = AC.currentTime + d, g = AC.createGain(); g.connect(master);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  [[1, 1], [2.01, 0.3], [3.98, 0.12]].forEach(([m, a]) => { const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; og.gain.value = a; o.connect(og).connect(g); o.start(t); o.stop(t + dur); }); }
+const N = n => 440 * Math.pow(2, (n - 69) / 12);
+/* Stille Nacht (F. X. Gruber, 1818): [nota MIDI, duración en tiempos] */
+const SILENT = [[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,4],[0,2]];
+function playSong(){ if(!AC) return; let t = 0; const beat = 0.62; SILENT.forEach(([n, d]) => { if(n) bell(N(n + 12), t, 0.05, 2.4); t += d * beat; }); musicT = setTimeout(() => { if(sndOn) playSong(); }, t * 1000); }
+$('bSnd').addEventListener('click', e => { e.stopPropagation(); initAudio(); if(!AC) return; sndOn = !sndOn; AC.resume(); master.gain.setTargetAtTime(sndOn ? 0.9 : 0, AC.currentTime, 0.2);
+  e.currentTarget.textContent = sndOn ? '🔊' : '🔇'; e.currentTarget.classList.toggle('on', sndOn); clearTimeout(musicT); if(sndOn) playSong(); });
+$('bSubs').addEventListener('click', e => { e.stopPropagation(); document.body.classList.toggle('subs'); e.currentTarget.classList.toggle('on'); });
+function sparkle(){ if(!sndOn) return; [1568, 2093, 2637].forEach((f, k) => bell(f, k * 0.08, 0.035, 1.2)); }
+
+/* ---------------------- dibujos de las tarjetas ---------------------- */
+const ART = {
+  apple: `<svg class="art" viewBox="-50 -50 100 100"><circle r="40" fill="#fff3c4" opacity=".6"/><path d="M0 -18 C-30 -34 -44 -4 -36 18 C-28 38 -10 40 0 32 C10 40 28 38 36 18 C44 -4 30 -34 0 -18 Z" fill="#d8333b"/><path d="M-18 -14 C-26 -8 -28 4 -26 10" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"/><path d="M0 -18 C2 -28 6 -34 10 -38" stroke="#6b4226" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M6 -30 C16 -40 30 -36 30 -28 C20 -24 10 -26 6 -30 Z" fill="#3a8a4a"/><text x="0" y="10" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">平安</text></svg>`,
+  fw: '',
+  tea: `<svg class="art" viewBox="-60 -50 120 100"><circle r="42" fill="#fff3c4" opacity=".6"/><path d="M-22 -14 L22 -14 L18 34 L-18 34 Z" fill="#e9cfa8"/><rect x="-25" y="-21" width="50" height="9" rx="3" fill="#fff"/><path d="M8 -21 L16 -42" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/>${[[-9, 20], [0, 26], [9, 20], [-5, 12], [5, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#3a2a22"/>`).join('')}<path d="M-10 -28 q-5 -8 0 -14 M-2 -30 q-5 -8 0 -14" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><path d="M-56 20 Q-40 6 -28 20 L-30 30 Q-42 18 -54 30 Z" fill="#c8323a"/><path d="M30 6 C24 -2 30 -8 34 -2 C38 -8 44 -2 38 6 Z" fill="#e86a7a"/></svg>`,
+  dream: `<svg class="art" viewBox="-60 -50 120 100"><circle r="42" fill="#cfe2ff" opacity=".45"/><path d="M-50 -30 L-10 -6" stroke="#ffd76a" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M-10 -6 l3 -8 l3 8 l8 1 l-6 5 l2 8 l-7 -4 l-7 4 l2 -8 l-6 -5 Z" fill="#ffd76a"/><g transform="translate(16 14) scale(2.2)"><path d="M0 0 C-4 -9 -15 -13 -14 -3 C-13 3 -5 3 0 0 C5 3 13 3 14 -3 C15 -13 4 -9 0 0 Z M0 0 C-3 4 -9 9 -6 11 C-3 12 0 6 0 0 C0 6 3 12 6 11 C9 9 3 4 0 0 Z" fill="#9fc3ff" stroke="#5a7fb0" stroke-width=".6"/></g><circle cx="-36" cy="22" r="2" fill="#fff"/><circle cx="40" cy="-30" r="1.6" fill="#fff"/></svg>`,
+  gifts: `<svg class="art" viewBox="0 0 120 70"><path d="M10 30 Q60 10 110 30 L106 40 Q60 22 14 40 Z" fill="#c8323a"/><path d="M80 34 L86 62 L96 60 L90 32 Z" fill="#c8323a"/><path d="M30 46 L44 46 L42 66 L32 66 Z" fill="#e9cfa8"/><rect x="28" y="42" width="18" height="5" rx="2" fill="#fff"/><path d="M40 42 L44 32" stroke="#6b4226" stroke-width="2"/><path d="M60 50 C52 42 58 36 62 42 C66 36 72 42 64 50 Z" fill="#e86a7a"/></svg>`,
+  letter: ''
+};
+
+/* ---------------------- abrir cajas ---------------------- */
+const card = $('card'), paper = $('paper');
+const opened = new Set();
+let fwStop = null, clockT = null;
+const ZE = ([zh, es]) => `<p>${zh}<span class="es">${es}</span></p>`;
+function fmt(d){ return d.toTimeString().slice(0, 5); }
+function tz(offH){ const now = new Date(), u = now.getTime() + now.getTimezoneOffset() * 60000; return new Date(u + offH * 3600000); }
+function showBox(i){
+  const b = BOXES[i];
+  let h = `<h2>${b.t[0]}<span class="es">${b.t[1]}</span></h2>`;
+  if(ART[b.art]) h += ART[b.art];
+  if(b.clocks) h += `<div class="clocks"><div class="clk"><small>昆明</small><b id="ck1">--:--</b><small id="cd1"></small></div><div class="clk"><small>危地马拉</small><b id="ck2">--:--</b><small id="cd2"></small></div></div>`;
+  if(b.fireworks) h += `<canvas id="fw"></canvas>`;
+  if(b.letter){ h = `<h2>${b.t[0]}<span class="es">${b.t[1]}</span></h2>` + CARTA.map(ZE).join('') + `<p class="sig">${FIRMA}</p>`; }
+  else h += b.p.map(ZE).join('');
+  h += `<button class="close">${b.letter ? '圣诞快乐 ♡' : '收下这个愿望'}<span class="es">${b.letter ? 'Feliz Navidad' : 'Recibo este deseo'}</span></button>`;
+  paper.className = 'paper' + (b.letter ? ' letter' : ''); paper.innerHTML = h; paper.scrollTop = 0;
+  card.classList.add('show');
+  if(b.clocks){ const upd = () => { const a = tz(8), g = tz(-6); $('ck1').textContent = fmt(a); $('ck2').textContent = fmt(g); $('cd1').textContent = `${a.getMonth() + 1}月${a.getDate()}日`; $('cd2').textContent = `${g.getMonth() + 1}月${g.getDate()}日`; }; upd(); clockT = setInterval(upd, 1000); }
+  if(b.fireworks) fwStop = fireworks($('fw'));
+  if(b.letter){ const ps = [...paper.querySelectorAll('p')]; ps.forEach((p, k) => setTimeout(() => p.classList.add('in'), 400 + k * 600)); }
+  paper.querySelector('.close').addEventListener('click', e => { e.stopPropagation(); closeCard(b.letter); });
+}
+function closeCard(final){
+  card.classList.remove('show'); clearInterval(clockT); if(fwStop) fwStop(); fwStop = null;
+  if(final){ burstHearts(); }
+}
+function fireworks(c){
+  const g = c.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * d; c.height = c.clientHeight * d; g.scale(d, d);
+  const W = c.clientWidth, H = c.clientHeight; let parts = [], alive = true, t0 = 0;
+  const cols = ['#ffd76a', '#ff6a7a', '#7ad0ff', '#a6ff9a', '#ff9ad0', '#fff'];
+  function boom(){ const x = 30 + Math.random() * (W - 60), y = 20 + Math.random() * (H * 0.5), col = cols[Math.floor(Math.random() * cols.length)];
+    for(let k = 0; k < 46; k++){ const a = Math.random() * 7, v = 30 + Math.random() * 70; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, col }); }
+    if(sndOn && AC){ const t = AC.currentTime, s = AC.createOscillator(), gg = AC.createGain(); s.type = 'triangle'; s.frequency.setValueAtTime(120, t); s.frequency.exponentialRampToValueAtTime(40, t + 0.4); gg.gain.setValueAtTime(0.08, t); gg.gain.exponentialRampToValueAtTime(0.001, t + 0.5); s.connect(gg).connect(master); s.start(t); s.stop(t + 0.5); } }
+  let lt = performance.now();
+  (function f(now){ if(!alive) return; const dt = Math.min(0.05, (now - lt) / 1000); lt = now; t0 -= dt; if(t0 <= 0){ boom(); t0 = 0.6 + Math.random() * 0.7; }
+    g.fillStyle = 'rgba(12,18,54,0.28)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1a1840'; g.fillRect(0, H - 18, W, 18); for(let k = 0; k < 9; k++){ g.fillStyle = '#ffd88c'; g.fillRect(10 + k * W / 9, H - 12, 4, 5); }
+    parts.forEach(p => { p.vy += 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 0.7; g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.col; g.fillRect(p.x, p.y, 2.2, 2.2); });
+    g.globalAlpha = 1; parts = parts.filter(p => p.l > 0); requestAnimationFrame(f); })(lt);
+  return () => { alive = false; };
+}
+function burstHearts(){
+  for(let k = 0; k < 18; k++){ const s = document.createElement('div'); s.textContent = ['💗', '✨', '🎄', '⭐', '🦋'][k % 5];
+    Object.assign(s.style, { position: 'absolute', left: (10 + Math.random() * 80) + '%', top: (60 + Math.random() * 30) + '%', fontSize: (16 + Math.random() * 14) + 'px', zIndex: 25, pointerEvents: 'none', transition: 'transform 3s ease-out, opacity 3s', opacity: 1 });
+    stage.appendChild(s); requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translateY(-${200 + Math.random() * 200}px) rotate(${Math.random() * 60 - 30}deg)`; s.style.opacity = 0; })); setTimeout(() => s.remove(), 3200); }
+  if(sndOn) [784, 988, 1175, 1568].forEach((f, k) => bell(f, k * 0.15, 0.05, 2.6));
+}
+svg.addEventListener('click', e => {
+  const g = e.target.closest('.box'); if(!g) return; const i = +g.dataset.i, b = BOXES[i];
+  if(b.big && opened.size < 4){ g.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+    $('hint').innerHTML = `先打开小盒子吧 (${opened.size}/4)<span class="es">Primero abre las cajitas (${opened.size}/4)</span>`; return; }
+  g.classList.remove('wait'); g.classList.add('open'); g.querySelector('.glowIn').setAttribute('opacity', 1); sparkle();
+  opened.add(i);
+  if(opened.size >= 4){ const big = svg.querySelector('.box[data-i="4"]'); big.classList.remove('locked'); }
+  const left = 4 - [...opened].filter(k => k < 4).length;
+  $('hint').innerHTML = left > 0 ? `还有 ${left} 个小盒子<span class="es">Quedan ${left} cajitas</span>` : (opened.has(4) ? `圣诞快乐 ♡<span class="es">Feliz Navidad</span>` : `最后一个大盒子，是一封信<span class="es">La caja grande guarda una carta</span>`);
+  setTimeout(() => showBox(i), 550);
+});
+card.addEventListener('click', e => { if(e.target === card) closeCard(false); });
+$('intro').addEventListener('click', () => { $('intro').classList.add('hide'); initAudio(); });
+</script>
+</body>
+</html>
